@@ -60,8 +60,14 @@ let
         '';
       };
 
-    mimalloc = {
-      libPath = "${pkgs.mimalloc}/lib/libmimalloc.so";
+    mimalloc = let
+      mimalloc_pkg = pkgs.mimalloc.overrideAttrs (old: {
+        cmakeFlags = (old.cmakeFlags or []) ++ [
+          "-DMI_FREE_IS_CHECKED=SHARED"
+        ];
+      });
+    in {
+      libPath = "${mimalloc_pkg}/lib/libmimalloc.so";
       description = ''
         A compact and fast general purpose allocator, which may
         optionally be built with mitigations against various heap
